@@ -1,4 +1,7 @@
-# This workflow will upload a Python Package using Twine when a release is created
+# Builds the package and publishes it to PyPI through the trusted
+# publisher (OIDC): the PyPI project `relaton-bib-py` carries a GitHub
+# Actions publisher — owner `relaton`, repository `relaton-bib-py`,
+# workflow `release.yml`, environment `pypi`. No API token.
 
 name: release
 
@@ -8,15 +11,21 @@ on:
       - 'v*.*.*'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
 
     runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
 
-    - uses: actions/setup-python@v2
+    - uses: actions/setup-python@v5
       with:
         python-version: '3.x'
 
@@ -26,8 +35,6 @@ jobs:
 
     - run: python3 -m build
 
-    - uses: pypa/gh-action-pypi-publish@release/v1.4
+    - uses: pypa/gh-action-pypi-publish@release/v1
       with:
-        user: __token__
-        password: ${{ secrets.RIBOSE_PYPI_API_TOKEN }}
         verbose: true
